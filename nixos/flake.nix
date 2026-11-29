@@ -62,7 +62,7 @@
                   xdg-desktop-portal-gtk4 = final.callPackage ./packages/xdg-portal-gtk4.nix { };
                 })
                 (import ./packages/obsidian.nix)
-                # (import ./packages/vscodium)
+                (import ./packages/vscodium)
                 (import ./packages/pi.nix)
               ];
               home-manager = {

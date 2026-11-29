@@ -1,7 +1,7 @@
 final: prev:
 let
   patchScript = builtins.path {
-    path = ./patch.ts;
+    path = ./patch.mts;
     name = "codium-patch-script";
   };
   stylesCSS = builtins.path {

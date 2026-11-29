@@ -18,7 +18,7 @@
 	"editor.fontLigatures": true,
 	"workbench.secondarySideBar.showLabels": false,
 	"editor.formatOnSave": true,
-	"editor.defaultFormatter": "oxc.oxc-vscode",
+	"editor.defaultFormatter": "webfreak.advanced-local-formatters",
 	"nix.enableLanguageServer": true,
 	"nix.serverPath": "nixd",
 	"nix.serverSettings": { "nixd": { "formatting": { "command": ["nixfmt"] } } },
@@ -152,9 +152,7 @@
 		"https",
 		"mailto",
 		"vscode",
-		"vscode-insiders",
-		"/home/hesprs/Documents/Sync%20Engine/packages/plugin/src/fs/wrappers/context.ts",
-		"/home/hesprs/Documents/Sync%20Engine/packages/plugin/src/fs/wrappers/asymmetric-storage.ts"
+		"vscode-insiders"
 	],
 	"git.enableSmartCommit": true,
 	"git.confirmSync": false,
@@ -186,5 +184,32 @@
 	"nix.hiddenLanguageServerErrors": ["textDocument/formatting", "textDocument/definition"],
 	"workbench.colorTheme": "7. NVIMㅤㅤ(Lynx Theme)",
 	"workbench.experimental.modernUI": true,
-	"files.associations": { "*.toml": "ini" }
+	"files.associations": { "*.toml": "ini" },
+	"advancedLocalFormatters.formatters": [
+		{
+			"languages": [
+				"css",
+				"graphql",
+				"handlebars",
+				"html",
+				"javascript",
+				"javascriptreact",
+				"json",
+				"json5",
+				"jsonc",
+				"less",
+				"markdown",
+				"mdx",
+				"mjml",
+				"scss",
+				"svelte",
+				"toml",
+				"typescript",
+				"typescriptreact",
+				"vue",
+				"yaml"
+			],
+			"command": ["bun", "fmt", "--no-script", "--stdin-filepath", "$absoluteFilePath"]
+		}
+	]
 }

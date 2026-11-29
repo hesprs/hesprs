@@ -26,5 +26,5 @@
 		"noUnusedParameters": true,
 		"noPropertyAccessFromIndexSignature": true
 	},
-	"include": ["**/*.ts"]
+	"include": ["**/*.ts", "**/*.mts"]
 }
