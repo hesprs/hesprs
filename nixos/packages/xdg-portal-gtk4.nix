@@ -18,18 +18,18 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "xdg-desktop-portal-gtk4";
-  version = "1.6.6";
+  version = "1.7.0";
 
   srcs = [
     # Flat archive: just the "xdg-desktop-portal-gtk4" binary.
     (fetchurl {
       url = "https://github.com/JohnRTitor/xdg-desktop-portal-gtk4/releases/download/v${finalAttrs.version}/xdg-desktop-portal-gtk4-linux-x86_64.tar.gz";
-      hash = "sha256-lzg6bC76y9ttpo4jQHthJJ+A5Yqw8wB7A0xQwbe6AIU=";
+      hash = "sha256-CswlMcRmZU9RDQ8cmZY5qq7GhucmdnWwhv9SS4rhwdk=";
     })
     # git archive of the tag: Makefile + data/ templates (plus full source).
     (fetchurl {
       url = "https://github.com/JohnRTitor/xdg-desktop-portal-gtk4/releases/download/v${finalAttrs.version}/xdg-desktop-portal-gtk4-${finalAttrs.version}.tar.gz";
-      hash = "sha256-iEoE0hfdpNC/iHJyTlyR+2vnbrBNTRDwMBJi8/a59b0=";
+      hash = "sha256-n+HN7j3avehjO8V3XiRzax0DYpLpPoZYLvMO7n2Hy/c=";
     })
   ];
 

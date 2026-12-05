@@ -55,13 +55,13 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "teleagent";
-  version = "3.1.0";
+  version = "3.1.1";
 
   src = fetchurl {
     # https://www.teleai.com.cn/product/teleagent redirects here via
     # https://agent.teleai.com.cn/superCowork/sapi/api/download/redirect/linux-x64
     url = "https://cdn01.teleai.com.cn/packages/${finalAttrs.version}/TeleAgent-${finalAttrs.version}-amd64.deb";
-    hash = "sha256-btGlC00nSooRGsSPRn+JPfr3e9B7Wea2owjTt2zAb1g=";
+    hash = "sha256-7kPNC4A8RrDnSQJXkUUglzVGEuKMHNMUeYuMmbGTSYw=";
   };
 
   nativeBuildInputs = [

@@ -136,10 +136,12 @@
   fonts = {
     fontconfig.enable = true;
     packages = with pkgs; [
+      corefonts
       sf-pro-display
       noto-fonts-cjk-sans
       noto-fonts-cjk-serif
     ];
+    fontDir.enable = true; # Allow apps to see fonts, see nixos/home/home.nix
   };
 
   virtualisation = {

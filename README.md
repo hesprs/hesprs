@@ -4,7 +4,7 @@ Turn **Ideality** to **Reality** <img src="https://komarev.com/ghpvc/?username=h
 
 <br>
 
-Hello 🙋 I'm Hēsperus:
+Hello! I'm Hēsperus:
 
 - 🏫 a high school student
 - 🏛 a classics enthusiast
@@ -14,9 +14,12 @@ Hello 🙋 I'm Hēsperus:
 
 💻 I work with: ![NixOS](https://img.badges.sh/badge?message=NixOS&color=333333&labelColor=588eff&logo=nixos&logoColor=ffffff&font=Space+Grotesk&fontWeight=500&labelFontWeight=700&messageFontWeight=700) ![Git](https://img.badges.sh/badge?message=Git&color=333333&labelColor=ff3b2b&logo=git&logoColor=ffffff&font=Space+Grotesk&fontWeight=500&labelFontWeight=700&messageFontWeight=700) ![Bun](https://img.badges.sh/badge?message=Bun&color=333333&labelColor=fff3e0&logo=bun&logoColor=333333&font=Space+Grotesk&fontWeight=500&labelFontWeight=700&messageFontWeight=700) ![Node.js](https://img.badges.sh/badge?message=Node.js&color=333333&labelColor=83ff62&logo=nodedotjs&logoColor=333333&font=Space+Grotesk&fontWeight=500&labelFontWeight=700&messageFontWeight=700) ![Obsidian](https://img.badges.sh/badge?message=Obsidian&color=333333&labelColor=853dff&logo=obsidian&logoColor=ffffff&font=Space+Grotesk&fontWeight=500&labelFontWeight=700&messageFontWeight=700) ![Pi](https://img.badges.sh/badge?message=Pi&color=333333&labelColor=ffffff&logo=lucide%3APi&logoStrokeWidth=3&logoColor=333333&font=Space+Grotesk&fontWeight=500&labelFontWeight=700&messageFontWeight=700) ![VSCodium](https://img.badges.sh/badge?message=VSCodium&color=333333&labelColor=2e87ff&logo=vscodium&logoColor=ffffff&font=Space+Grotesk&fontWeight=500&labelFontWeight=700&messageFontWeight=700) ![Figma](https://img.badges.sh/badge?message=Figma&color=333333&labelColor=ff4f1b&logo=figma&logoColor=ffffff&font=Space+Grotesk&fontWeight=500&labelFontWeight=700&messageFontWeight=700) ![Blender](https://img.badges.sh/badge?message=Blender&color=333333&labelColor=ff8708&logo=blender&logoColor=ffffff&font=Space+Grotesk&fontWeight=500&labelFontWeight=700&messageFontWeight=700)
 
-🌱 I'm learning: ![Crypto](https://img.badges.sh/badge?message=Crypto&color=333333&labelColor=ff6c20&logo=web3dotjs&logoColor=ffffff&font=Space+Grotesk&fontWeight=500&labelFontWeight=700&messageFontWeight=700)
+🌱 I'm learning: ![Blockchain](https://img.badges.sh/badge?message=Blockchain&color=333333&labelColor=ff6c20&logo=web3dotjs&logoColor=ffffff&font=Space+Grotesk&fontWeight=500&labelFontWeight=700&messageFontWeight=700)
 
-📫 Contact Me: ![Email](./assets/email-badge.svg)
+👀 About me:
+
+- Email ![Email](./assets/email-badge.svg)
+- GPG Fingerprint `D06E 2C53 BE99 C650 21C9  0A59 008F 467B 48E4 F85E`
 
 <div align="center">
   <img src="./assets/stats.svg" style="height: 160px;"/>

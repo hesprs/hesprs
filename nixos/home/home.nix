@@ -43,9 +43,7 @@
     };
   };
   xdg.portal = {
-    # mkForce: the HM hyprland module also defines xdg.portal.enable (as
-    # false when its portalPackage is null); outprioritize it so this
-    # existing portal setup stays exactly as it is.
+    # mkForce: the HM hyprland module also defines xdg.portal.enable (as false when its portalPackage is null); outprioritize it so this existing portal setup stays exactly as it is.
     enable = lib.mkForce true;
     extraPortals = [
       pkgs.xdg-desktop-portal-hyprland
