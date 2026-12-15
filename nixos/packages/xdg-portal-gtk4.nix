@@ -10,11 +10,9 @@
 }:
 
 # Prebuilt-binary variant of xdg-desktop-portal-gtk4.
-# Binary comes from the upstream release (built on ubuntu-latest with stable
-# Rust, stripped); the Makefile and data/ templates come from the same
-# release's git-archive source tarball. No Rust toolchain, no cargo vendor
-# step. The Makefile install targets never invoke cargo, so staging the
-# prebuilt binary into a fake CARGO_TARGET_DIR is enough.
+# Binary comes from the upstream release (built on ubuntu-latest with stable Rust, stripped); the Makefile and data/ templates come from the same release's git-archive source tarball.
+# No Rust toolchain, no cargo vendor step.
+# The Makefile install targets never invoke cargo, so staging the prebuilt binary into a fake CARGO_TARGET_DIR is enough.
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "xdg-desktop-portal-gtk4";
@@ -54,8 +52,7 @@ stdenv.mkDerivation (finalAttrs: {
     mkdir -p target/release
     install -m 0755 xdg-desktop-portal-gtk4 target/release/xdg-desktop-portal-gtk4
 
-    # install-bin copies the staged binary; install-data renders the
-    # .service/.desktop/.portal templates with the right prefix baked in.
+    # install-bin copies the staged binary; install-data renders the .service/.desktop/.portal templates with the right prefix baked in.
     make -C "xdg-desktop-portal-gtk4-${finalAttrs.version}" install \
       PREFIX="$out" CARGO_TARGET_DIR="$PWD/target"
 

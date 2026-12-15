@@ -1,134 +1,89 @@
-{ pkgs }:
+final: prev:
 let
-  inherit (pkgs) lib;
+  version = "0.45.1";
 
-  version = "0.45.0";
-
-  src = pkgs.fetchFromGitHub {
+  src = final.fetchFromGitHub {
     owner = "vercel-labs";
     repo = "agent-browser";
-    rev = "v${version}";
-    hash = "sha256-KS1GdQJS08DVbnzSGN2py28Sgey6E7ohkBPZU4q6rho=";
+    tag = "v${version}";
+    hash = "sha256-sPJfYU7CjBs7uht/Ss2wLUjhLUXYbyR5STBf1lSZ0K4=";
   };
 
-  # The Rust CLI embeds the dashboard UI via RustEmbed at compile time.
-  # Build the Next.js static export so it can be placed at the expected path.
-  dashboard = pkgs.stdenv.mkDerivation {
-    pname = "agent-browser-dashboard";
+  # Upstream 0.41.1 postPatch substitutes "/bin/sleep" in src/native/cdp/obscura.rs, which 0.45.1 no longer contains.
+  # Override postPatch with the file set that 0.45.1 actually ships, otherwise upstream's --replace-fail aborts the build.
+  whichExe = final.lib.getExe final.which;
+  sleepExe = final.lib.getExe' final.coreutils "sleep";
+  falseExe = final.lib.getExe' final.coreutils "false";
+
+  # Rebase the upstream dashboard to 0.45.1; its pnpm store hash is unchanged because the lockfile did not change.
+  dashboard = prev.agent-browser.passthru.dashboard.overrideAttrs (_: {
     inherit version src;
-
-    nativeBuildInputs = [
-      pkgs.nodejs
-      pkgs.pnpm_11
-      pkgs.pnpmConfigHook
-    ];
-
-    pnpmDeps = pkgs.fetchPnpmDeps {
+    pnpmDeps = final.fetchPnpmDeps {
       pname = "agent-browser-dashboard";
       inherit version src;
-      pnpm = pkgs.pnpm_11;
+      pnpm = final.pnpm_11;
       pnpmWorkspaces = [ "dashboard" ];
       fetcherVersion = 4;
       hash = "sha256-gSxTBHR2Fcaq/hUSiOMK5W+6+fLw/D2sCRurXEP8ApI=";
     };
+  });
 
-    pnpmWorkspaces = [ "dashboard" ];
-
-    # Replace Google Fonts fetch with a local font from nixpkgs since the
-    # Nix sandbox has no network access.
-    postPatch = ''
-      substituteInPlace packages/dashboard/src/app/layout.tsx --replace-fail \
-        '{ Geist } from "next/font/google"' \
-        'localFont from "next/font/local"'
-
-      substituteInPlace packages/dashboard/src/app/layout.tsx --replace-fail \
-        'Geist({ subsets: ["latin"], variable: "--font-sans" })' \
-        'localFont({ src: "./Geist-Regular.otf", variable: "--font-sans" })'
-
-      cp "${pkgs.geist-font}/share/fonts/opentype/Geist-Regular.otf" \
-        packages/dashboard/src/app/Geist-Regular.otf
-    '';
-
-    buildPhase = ''
-      runHook preBuild
-      pnpm --filter dashboard build
-      runHook postBuild
-    '';
-
-    installPhase = ''
-      runHook preInstall
-      cp -r packages/dashboard/out $out
-      runHook postInstall
-    '';
-  };
-
-  agent-browser-unwrapped = pkgs.rustPlatform.buildRustPackage {
-    pname = "agent-browser";
+  # Rebase the upstream CLI to 0.45.1, keep the test skip, and point it at the rebuilt dashboard.
+  unwrapped = prev.agent-browser.overrideAttrs (old: {
     inherit version src;
-    sourceRoot = "${src.name}/cli";
-
-    cargoHash = "sha256-suI/aRLanHNLoDip5bm5DHY/PZT9UcRo6LswmmVSJhA=";
-
-    patches = [ ./agent-browser-zen.patch ];
-
-    # Place the pre-built dashboard where RustEmbed expects it.
-    postUnpack = ''
-      chmod u+w source/packages/dashboard
-      cp -r ${dashboard} source/packages/dashboard/out
-    '';
-
+    cargoHash = "sha256-WxUq129z7qaVqETCmXxr/ZJbBCwhNDJ/6/o8V17QFyg=";
     doCheck = false;
-
-    # The `skills` subcommand looks for `skills/` and `skill-data/` next to
-    # `bin/`, relative to the canonical exe path. See cli/src/skills.rs.
-    postInstall = ''
-      cp -r ../skills $out/skills
-      cp -r ../skill-data $out/skill-data
+    postPatch = ''
+      substituteInPlace src/doctor/helpers.rs src/install.rs src/native/cdp/chrome.rs src/native/cdp/lightpanda.rs src/native/webdriver/driver.rs src/native/cdp/obscura.rs --replace-fail '"which"' '"${whichExe}"'
+      substituteInPlace src/admission.rs src/native/browser.rs --replace-fail '"/bin/sleep"' '"${sleepExe}"'
+      substituteInPlace src/native/e2e_tests.rs --replace-fail '"/bin/false"' '"${falseExe}"'
     '';
-  };
+    passthru = (old.passthru or { }) // {
+      inherit dashboard;
+    };
+  });
 in
-# Downloaded Chrome builds need FHS library paths on NixOS.
-pkgs.buildFHSEnv {
-  pname = "agent-browser";
-  version = agent-browser-unwrapped.version;
-
-  targetPkgs = pkgs: [
-    agent-browser-unwrapped
-    pkgs.which
-    pkgs.zen
-    pkgs.alsa-lib
-    pkgs.atk
-    pkgs.at-spi2-atk
-    pkgs.cairo
-    pkgs.cups
-    pkgs.dbus
-    pkgs.expat
-    pkgs.fontconfig
-    pkgs.dejavu_fonts
-    pkgs.glib
-    pkgs.nspr
-    pkgs.nss
-    pkgs.pango
-    pkgs.systemd
-    pkgs.libdrm
-    pkgs.libgbm
-    pkgs.libxkbcommon
-    pkgs.libx11
-    pkgs.libxcb
-    pkgs.libxcomposite
-    pkgs.libxdamage
-    pkgs.libxext
-    pkgs.libxfixes
-    pkgs.libxrandr
-  ];
-
-  runScript = "${agent-browser-unwrapped}/bin/agent-browser";
-
-  meta = {
-    description = "Headless browser automation CLI for AI agents";
-    homepage = "https://github.com/vercel-labs/agent-browser";
-    license = lib.licenses.asl20;
-    mainProgram = "agent-browser";
-    platforms = lib.platforms.linux;
+{
+  # Keep the FHS wrapper so a runtime-downloaded Chrome finds its libraries on NixOS.
+  agent-browser = final.buildFHSEnv {
+    pname = "agent-browser";
+    inherit version;
+    targetPkgs = pkgs: [
+      unwrapped
+      pkgs.which
+      pkgs.zen
+      pkgs.alsa-lib
+      pkgs.atk
+      pkgs.at-spi2-atk
+      pkgs.cairo
+      pkgs.cups
+      pkgs.dbus
+      pkgs.expat
+      pkgs.fontconfig
+      pkgs.dejavu_fonts
+      pkgs.glib
+      pkgs.nspr
+      pkgs.nss
+      pkgs.pango
+      pkgs.systemd
+      pkgs.libdrm
+      pkgs.libgbm
+      pkgs.libxkbcommon
+      pkgs.libx11
+      pkgs.libxcb
+      pkgs.libxcomposite
+      pkgs.libxdamage
+      pkgs.libxext
+      pkgs.libxfixes
+      pkgs.libxrandr
+    ];
+    runScript = "${unwrapped}/bin/agent-browser";
+    meta = {
+      description = "Headless browser automation CLI for AI agents";
+      homepage = "https://github.com/vercel-labs/agent-browser";
+      license = final.lib.licenses.asl20;
+      mainProgram = "agent-browser";
+      platforms = final.lib.platforms.linux;
+    };
   };
 }

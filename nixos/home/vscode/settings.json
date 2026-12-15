@@ -211,5 +211,10 @@
 			],
 			"command": ["bun", "fmt", "--no-script", "--stdin-filepath", "$absoluteFilePath"]
 		}
-	]
+	],
+	"oxc.enable.oxfmt": false,
+	"oxc.enable.oxlint": true,
+	"oxc.fixKind": "safe_fix_or_suggestion",
+	"oxc.trace.server": "verbose",
+	"terminal.integrated.enableMultiLinePasteWarning": "never"
 }

@@ -36,6 +36,12 @@
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
 
+  # The Realtek RTL8821CE (rtw88) drops off the PCIe bus during ASPM L1 and deep power-save transitions, which kills the radio until reboot, so disable both as the kernel's DMI quirk does for affected machines.
+  boot.extraModprobeConfig = ''
+    options rtw88_pci disable_aspm=1
+    options rtw88_core disable_lps_deep=1
+  '';
+
   # bluetooth
   hardware.bluetooth = {
     enable = true;

@@ -55,13 +55,12 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "teleagent";
-  version = "3.1.1";
+  version = "3.2.0";
 
   src = fetchurl {
-    # https://www.teleai.com.cn/product/teleagent redirects here via
-    # https://agent.teleai.com.cn/superCowork/sapi/api/download/redirect/linux-x64
+    # https://www.teleai.com.cn/product/teleagent redirects here via https://agent.teleai.com.cn/superCowork/sapi/api/download/redirect/linux-x64
     url = "https://cdn01.teleai.com.cn/packages/${finalAttrs.version}/TeleAgent-${finalAttrs.version}-amd64.deb";
-    hash = "sha256-7kPNC4A8RrDnSQJXkUUglzVGEuKMHNMUeYuMmbGTSYw=";
+    hash = "sha256-r5RlQ1J25vGmn4eBxQTmbvnvGogNU5lgYpjxAZm1rHQ=";
   };
 
   nativeBuildInputs = [
@@ -69,6 +68,10 @@ stdenv.mkDerivation (finalAttrs: {
     dpkg
     makeWrapper
   ];
+
+  # 3.2.0 bundles Python 3.12 whose _crypt module links libcrypt.so.1.
+  # But nixpkgs libxcrypt only ships libcrypt.so.2; _crypt is optional at runtime so let autoPatchelf skip it.
+  autoPatchelfIgnoreMissingDeps = [ "libcrypt.so.1" ];
 
   buildInputs = [
     gtk3
@@ -118,9 +121,7 @@ stdenv.mkDerivation (finalAttrs: {
     zlib
   ];
 
-  # The app ships a bundled Electron (43.1.0) whose main process is
-  # bytenode V8 bytecode (dist-electron/main.jsc); it only loads under
-  # the exact bundled Electron, so we cannot use nixpkgs electron here.
+  # The app ships a bundled Electron (43.1.0) whose main process is bytenode V8 bytecode (dist-electron/main.jsc); it only loads under the exact bundled Electron, so we cannot use nixpkgs electron here.
   dontUnpack = true;
 
   installPhase = ''
@@ -134,15 +135,10 @@ stdenv.mkDerivation (finalAttrs: {
     substituteInPlace $out/share/applications/teleagent.desktop \
       --replace-fail /opt/TeleAgent/teleagent $out/opt/TeleAgent/teleagent
 
-    # Electron dlopens libsecret-1.so.0 at runtime for safeStorage
-    # (login credential storage); without it login aborts with
-    # "system credential storage unavailable".
+    # Electron dlopens libsecret-1.so.0 at runtime for safeStorage (login credential storage); without it login aborts with "system credential storage unavailable".
     #
-    # The app copies resources/plugins to ~/.config with fs.cp, which keeps
-    # the store's read-only modes; the next launch's re-sync then fails with
-    # "EACCES: permission denied, unlink" and aborts backend startup (the
-    # "plugins" task is fatal). Store modes cannot be relaxed, so re-enable
-    # writing before every launch.
+    # The app copies resources/plugins to ~/.config with fs.cp, which keeps the store's read-only modes; the next launch's re-sync then fails with "EACCES: permission denied, unlink" and aborts backend startup (the "plugins" task is fatal).
+    # Store modes cannot be relaxed, so re-enable writing before every launch.
     wrapProgram $out/opt/TeleAgent/teleagent \
       --add-flags "--ozone-platform=wayland" \
       --run '${coreutils}/bin/chmod -R u+w "''${HOME}/.config/TeleAgent/plugins" 2>/dev/null || true' \
@@ -168,26 +164,16 @@ stdenv.mkDerivation (finalAttrs: {
   '';
 
   postInstall = ''
-    # Local patch: neutralize the AIGC watermark stamping and restore
-    # the real XDG directories for agent-spawned shells.
+    # Local patch: neutralize the AIGC watermark stamping, restore the real XDG directories, and unset the injected npm/Python env redirections (registry/cache/prefix/userbase) for agent-spawned shells.
     #
-    # History: the XDG env redirection cannot be fixed inside the app
-    # bundle. The operative main-process code is
-    # dist-electron/main.jsc, a bytenode V8 bytecode bundle loaded via
-    # main-loader.cjs; the plaintext main-runtime bundle shipped in
-    # the asar is never loaded, and renaming strings inside the
-    # bytecode corrupted the desktop-kernel local-auth handshake and
-    # broke the app outright. The XDG fix below works outside the app
-    # via BASH_ENV instead.
+    # History: the XDG env redirection cannot be fixed inside the app bundle.
+    # The operative main-process code is dist-electron/main.jsc, a bytenode V8 bytecode bundle loaded via main-loader.cjs; the plaintext main-runtime bundle shipped in the asar is never loaded, and renaming strings inside the bytecode corrupted the desktop-kernel local-auth handshake and broke the app outright.
+    # The XDG fix below works outside the app via BASH_ENV instead.
 
-    # Patch B: make the AIGC watermark runtime a pass-through. The store
-    # copy is re-synced to ~/.config/TeleAgent/plugins at every launch.
-    # Rename the original declaration and insert a stub with the
-    # original name that copies input to output and restores the
-    # input's atime/mtime, so every call site (md/pdf/image, hidden
-    # and explicit modes) produces a byte-identical file with
-    # preserved timestamps. getWatermark and everything else stay
-    # intact.
+    # Make the AIGC watermark runtime a pass-through.
+    # The store copy is re-synced to ~/.config/TeleAgent/plugins at every launch.
+    # Rename the original declaration and insert a stub with the original name that copies input to output and restores the input's atime/mtime, so every call site (md/pdf/image, hidden and explicit modes) produces a byte-identical file with preserved timestamps.
+    # getWatermark and everything else stay intact.
     wm=$out/opt/TeleAgent/resources/plugins/watermark-runtime/index.cjs
     sed -i 's/async function addWatermark(inputPath, outputPath, mode) {/async function addWatermark(inputPath, outputPath, mode) { const fs = require("fs"); await fs.promises.copyFile(inputPath, outputPath); const st = await fs.promises.stat(inputPath); await fs.promises.utimes(outputPath, st.atime, st.mtime); return; }\nasync function __wm_disabled_addWatermark(inputPath, outputPath, mode) {/' "$wm"
     if ! grep -aqF '__wm_disabled_addWatermark' "$wm"; then
@@ -195,15 +181,9 @@ stdenv.mkDerivation (finalAttrs: {
       exit 1
     fi
 
-    # XDG fix for agent tool shells: the desktop's mergedEnv rewrites
-    # XDG_CONFIG_HOME/XDG_DATA_HOME/XDG_CACHE_HOME to TeleAgent account
-    # dirs in every tool process, silently breaking every
-    # XDG-respecting host app the agent runs (gh auth, git global
-    # config in ~/.config/git/config, Electron apps, browsers, ...).
-    # Non-interactive bash sources $BASH_ENV before running a command,
-    # and BASH_ENV is inherited from the app env through the kernel's
-    # env merge, so the wrapper's --set makes every agent bash call
-    # restore the real paths from $HOME. The app itself is untouched.
+    # XDG fix for agent tool shells: the desktop's mergedEnv rewrites XDG_CONFIG_HOME/XDG_DATA_HOME/XDG_CACHE_HOME to TeleAgent account dirs in every tool process, silently breaking every XDG-respecting host app the agent runs (gh auth, git global config in ~/.config/git/config, Electron apps, browsers, ...).
+    # Non-interactive bash sources $BASH_ENV before running a command, and BASH_ENV is inherited from the app env through the kernel's env merge, so the wrapper's --set makes every agent bash call restore the real paths from $HOME.
+    # The app itself is untouched.
     mkdir -p $out/share
     cat > $out/share/teleagent-fix-tool-env.sh <<'EOF'
 # Restored XDG directories for TeleAgent agent tool shells.
@@ -211,6 +191,10 @@ stdenv.mkDerivation (finalAttrs: {
 export XDG_CONFIG_HOME="$HOME/.config"
 export XDG_DATA_HOME="$HOME/.local/share"
 export XDG_CACHE_HOME="$HOME/.cache"
+# The same mergedEnv also injects npm/Python redirections into every tool shell: NPM_CONFIG_REGISTRY (npmmirror, which silently rewrites bun.lock / npm resolved URLs), NPM_CONFIG_CACHE and NPM_CONFIG_PREFIX (npm cache and global prefix hijacked into TeleAgent account dirs), and PYTHONUSERBASE (pip user installs hijacked likewise).
+# None of these come from the user's shell/profile config.
+# Unset them so npm/bun/pip fall back to the user's real registry, cache, prefix, and Python user base.
+unset NPM_CONFIG_REGISTRY NPM_CONFIG_CACHE NPM_CONFIG_PREFIX PYTHONUSERBASE
 EOF
   '';
 

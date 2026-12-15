@@ -126,8 +126,7 @@ stdenv.mkDerivation {
     substituteInPlace $out/share/applications/bytedance-lark.desktop \
       --replace-fail /usr/bin/bytedance-lark-stable $out/opt/bytedance/lark/bytedance-lark
 
-    # Wrap the launcher; it execs the `lark` binary with $HERE on
-    # LD_LIBRARY_PATH, so the app's own libraries keep resolving.
+    # Wrap the launcher; it execs the `lark` binary with $HERE on LD_LIBRARY_PATH, so the app's own libraries keep resolving.
     wrapProgram $out/opt/bytedance/lark/bytedance-lark \
       --prefix PATH : ${
         lib.makeBinPath [
