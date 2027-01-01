@@ -28,4 +28,4 @@ Hello! I'm Hēsperus:
 
 <br>
 
-<div align="right">2026 • Hēsperus</div>
+<div align="right">2027 • Hēsperus</div>

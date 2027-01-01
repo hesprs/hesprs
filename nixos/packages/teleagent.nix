@@ -200,8 +200,9 @@ EOF
 
   passthru = {
     updateScript = ''
-      curl -sfI "https://agent.teleai.com.cn/superCowork/sapi/api/download/redirect/linux-x64" \
-        | grep -i '^location:' | grep -oE 'TeleAgent-[0-9.]+-amd64.deb'
+      # GET, not HEAD: the endpoint answers HEAD with 200 and no Location.
+      curl -sS -o /dev/null -w '%{redirect_url}\n' "https://agent.teleai.com.cn/superCowork/sapi/api/download/redirect/linux-x64" \
+        | grep -oE 'TeleAgent-[0-9.]+-amd64\.deb' | head -n1
     '';
   };
 

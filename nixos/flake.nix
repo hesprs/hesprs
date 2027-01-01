@@ -61,6 +61,7 @@
                   xdg-desktop-portal-gtk4 = final.callPackage ./packages/xdg-portal-gtk4.nix { };
                 })
                 (import ./packages/obsidian.nix)
+                (import ./packages/bun.nix)
                 (import ./packages/vscodium)
                 (import ./packages/pi.nix)
                 (import ./packages/agent-browser.nix)
